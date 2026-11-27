@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZavodHR — 500 Ishchi Davomati va Oylik CRM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Yon menyu -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">Z</div>
+        <div>
+          <h2>ZavodHR</h2>
+          <span>Davomat & Oylik CRM</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">📊 Boshqaruv paneli</button>
+        <button class="nav-btn" data-tab="payroll">💰 Oylik maosh hisobi</button>
+        <button class="nav-btn" data-tab="turnstile">🛂 Turniket (KPP)</button>
+        <button class="nav-btn" data-tab="employees">👷 Ishchilar bazasi (500)</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="live-clock" id="liveClock">00:00:00</div>
+        <div class="live-date" id="liveDate">Yuklanmoqda...</div>
+      </div>
+    </aside>
+
+    <!-- Asosiy kontent -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Boshqaruv paneli</h1>
+          <p class="subtitle">5 ta bo‘lim • Har bir bo‘limda 100 nafardan ishchi (Jami: 500)</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline" id="exportCsvBtn">📥 Excel (CSV) yuklash</button>
+          <button class="btn btn-primary" id="openAddModalBtn">+ Yangi ishchi</button>
+        </div>
+      </header>
+
+      <!-- 1-BO'LIM: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Jami ishchilar</span>
+            <h3 class="kpi-value" id="statTotal">0</h3>
+            <span class="kpi-sub">5 ta bo‘lim (100 tadan)</span>
+          </div>
+          <div class="kpi-card accent-green">
+            <span class="kpi-label">Hozir zavodda</span>
+            <h3 class="kpi-value" id="statPresent">0</h3>
+            <span class="kpi-sub" id="statPresentPercent">0% davomat</span>
+          </div>
+          <div class="kpi-card accent-yellow">
+            <span class="kpi-label">Kechikkanlar</span>
+            <h3 class="kpi-value" id="statLate">0</h3>
+            <span class="kpi-sub">Smenadan kech kelganlar</span>
+          </div>
+          <div class="kpi-card accent-blue">
+            <span class="kpi-label">Hisoblangan jami oylik</span>
+            <h3 class="kpi-value" id="statPayroll">0 so‘m</h3>
+            <span class="kpi-sub">Amaldagi smenalarga ko‘ra</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Bugungi davomat jadvali</h2>
+            <div class="filters">
+              <input type="text" id="searchInput" placeholder="Ism yoki ID (masalan: Z-101)..." />
+              <select id="deptFilter">
+                <option value="ALL">Barcha bo‘limlar (500)</option>
+                <option value="Quyish sexi">Quyish sexi (100)</option>
+                <option value="Yig‘uv liniyasi">Yig‘uv liniyasi (100)</option>
+                <option value="Payvandlash bo‘limi">Payvandlash bo‘limi (100)</option>
+                <option value="Ombor va Logistika">Ombor va Logistika (100)</option>
+                <option value="Sifat nazorati">Sifat nazorati (100)</option>
+              </select>
+              <select id="shiftFilter">
+                <option value="ALL">Barcha smenalar</option>
+                <option value="1-smena (08:00)">1-smena (08:00)</option>
+                <option value="2-smena (16:00)">2-smena (16:00)</option>
+                <option value="Tungi smena (00:00)">Tungi smena (00:00)</option>
+              </select>
+              <select id="statusFilter">
+                <option value="ALL">Barcha holatlar</option>
+                <option value="Kelgan">Kelgan</option>
+                <option value="Kechikkan">Kechikkan</option>
+                <option value="Ketgan">Ketgan</option>
+                <option value="Kelmagan">Kelmagan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID №</th>
+                  <th>F.I.SH</th>
+                  <th>Bo‘lim</th>
+                  <th>Lavozim</th>
+                  <th>Smena</th>
+                  <th>Kirish</th>
+                  <th>Chiqish</th>
+                  <th>Holati</th>
+                  <th>Amal</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="attendancePagination"></div>
+        </div>
+      </section>
+
+      <!-- 2-BO'LIM: OYLIK MAOSH HISOBI -->
+      <section id="tab-payroll" class="tab-content">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Ishchilar oylik maoshi va smena hisob-kitobi</h2>
+            <div class="filters">
+              <input type="text" id="payrollSearchInput" placeholder="Ism yoki ID bo‘yicha qidirish..." />
+              <select id="payrollDeptFilter">
+                <option value="ALL">Barcha bo‘limlar</option>
+                <option value="Quyish sexi">Quyish sexi</option>
+                <option value="Yig‘uv liniyasi">Yig‘uv liniyasi</option>
+                <option value="Payvandlash bo‘limi">Payvandlash bo‘limi</option>
+                <option value="Ombor va Logistika">Ombor va Logistika</option>
+                <option value="Sifat nazorati">Sifat nazorati</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID №</th>
+                  <th>F.I.SH</th>
+                  <th>Bo‘lim</th>
+                  <th>1 smena haqi</th>
+                  <th>Ishlangan smena</th>
+                  <th>Kechikish jarimasi</th>
+                  <th>Hisoblangan oylik</th>
+                  <th>Smena qo‘shish</th>
+                </tr>
+              </thead>
+              <tbody id="payrollTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="payrollPagination"></div>
+        </div>
+      </section>
+
+      <!-- 3-BO'LIM: TURNIKET -->
+      <section id="tab-turnstile" class="tab-content">
+        <div class="turnstile-grid">
+          <div class="panel turnstile-box">
+            <h2>🛂 Nazorat-o‘tkazish punkti (Turniket)</h2>
+            <p class="muted">ID raqam kiriting (Masalan: <code>Z-101</code> — <code>Z-500</code>)</p>
+            <form id="turnstileForm" class="turnstile-form">
+              <input type="text" id="badgeInput" placeholder="ID raqamni kiriting (Z-101)..." required autocomplete="off" />
+              <div class="turnstile-btns">
+                <button type="submit" class="btn btn-primary">🟢 Kirishni qayd etish</button>
+                <button type="button" id="checkOutBtn" class="btn btn-danger">🔴 Chiqishni qayd etish</button>
+              </div>
+            </form>
+            <div id="turnstileFeedback" class="feedback-box"></div>
+          </div>
+
+          <div class="panel">
+            <h2>So‘nggi turniket harakatlari</h2>
+            <ul class="log-list" id="activityLogList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-BO'LIM: ISHCHILAR BAZASI -->
+      <section id="tab-employees" class="tab-content">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Xodimlar bazasi (500 nafar)</h2>
+            <button class="btn btn-outline" id="resetDemoBtn">🔄 500 ishchini qayta yaratish</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID №</th>
+                  <th>F.I.SH</th>
+                  <th>Bo‘lim</th>
+                  <th>Lavozim</th>
+                  <th>Smena</th>
+                  <th>1 smena haqi</th>
+                  <th>O‘chirish</th>
+                </tr>
+              </thead>
+              <tbody id="employeesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="employeesPagination"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Yangi ishchi qo'shish modali -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Yangi ishchi qo‘shish</h3>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="addEmployeeForm" class="modal-form">
+        <label>
+          ID raqami
+          <input type="text" id="empId" placeholder="Masalan: Z-601" required />
+        </label>
+        <label>
+          Familiya, Ism, Sharif
+          <input type="text" id="empName" placeholder="Karimov Sardor Akmalovich" required />
+        </label>
+        <label>
+          Bo‘lim
+          <select id="empDept" required>
+            <option value="Quyish sexi">Quyish sexi</option>
+            <option value="Yig‘uv liniyasi">Yig‘uv liniyasi</option>
+            <option value="Payvandlash bo‘limi">Payvandlash bo‘limi</option>
+            <option value="Ombor va Logistika">Ombor va Logistika</option>
+            <option value="Sifat nazorati">Sifat nazorati</option>
+          </select>
+        </label>
+        <label>
+          Lavozimi
+          <input type="text" id="empRole" placeholder="Stanok operatori" required />
+        </label>
+        <label>
+          Smena
+          <select id="empShift" required>
+            <option value="1-smena (08:00)">1-smena (08:00)</option>
+            <option value="2-smena (16:00)">2-smena (16:00)</option>
+            <option value="Tungi smena (00:00)">Tungi smena (00:00)</option>
+          </select>
+        </label>
+        <label>
+          1 smena ish haqi (so‘m)
+          <input type="number" id="empRate" value="250000" min="50000" step="5000" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
